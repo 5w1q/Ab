@@ -6,7 +6,7 @@
  * - name, desc, url, icon：必填（外链用完整 url；占位用 "#"）
  * - kind（可选）："hub_app" = 自有子应用入口（与 apps-registry / appId 对齐）
  * - appId（可选）：与后端 server/apps-registry.js 中 key 一致，供计费与 try-consume
- * - entryUrl：kind 为 hub_app 时的实际跳转地址（如 https://img.example.com）
+ * - entryUrl：kind 为 hub_app 时的实际跳转地址（子应用公网 URL，如 https://market.yourdomain.com）
  *
  * 图标使用 Font Awesome 类名，参考：https://fontawesome.com/icons
  */
@@ -235,13 +235,13 @@ const departments = [
         name: "平台子应用",
         tools: [
           {
-            name: "示例生图",
-            desc: "统一账户与计费示例；部署子应用后将 entryUrl 改为真实子域",
+            name: "市场调研",
+            desc: "MarketPulse AI — 市场研究与分析子应用（app.sayhi-ab.asia）",
             kind: "hub_app",
-            appId: "demo-img",
-            entryUrl: "https://img.example.com",
+            appId: "market-pulse",
+            entryUrl: "https://app.sayhi-ab.asia",
             url: "#",
-            icon: "fa-solid fa-wand-magic-sparkles",
+            icon: "fa-solid fa-chart-line",
           },
         ]
       },
