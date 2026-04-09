@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>登录 · Ab 工具导航</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;1,500;1,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --page-bg:    #d8dce4;
+      --card-bg:    rgba(255,255,255,0.55);
+      --card-border: rgba(255,255,255,0.6);
+      --accent:     #4f5bd5;
+      --accent-hover: #3d48b8;
+      --text-1:     #2d2f3e;
+      --text-2:     #6b7080;
+      --text-3:     #9ea3b5;
+      --input-bg:   rgba(255,255,255,0.5);
+      --input-border: rgba(200,204,218,0.5);
+      --error:      #e5466b;
+    }
+
+    body {
+      font-family: 'Inter', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      background: #e2e5ec;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-1);
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* 单层平滑波浪：左 35% → 约 20% 宽 40% → 约 85% 宽 25% → 右 30%（与参考图一致） */
+    body::before {
+      content: '';
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 42%;
+      pointer-events: none;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 320' preserveAspectRatio='none'%3E%3Cpath d='M0,112 C120,108 200,132 288,128 C520,118 880,72 1224,80 C1308,82 1376,90 1440,96 L1440,320 L0,320 Z' fill='%23c4c8d4'/%3E%3C/svg%3E") no-repeat bottom center;
+      background-size: 100% 100%;
+    }
+
+    .login-page {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      max-width: 1080px;
+      min-height: 100vh;
+      padding: 40px 48px;
+      gap: 40px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ── Left: Illustration（左下角、小尺寸，贴近地面波浪） ── */
+    .login-illust {
+      flex: 1;
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-start;
+      align-self: stretch;
+      position: relative;
+      padding-left: clamp(8px, 3vw, 32px);
+      padding-bottom: clamp(8px, 2.5vh, 28px);
+      min-height: 0;
+    }
+
+    .login-illust svg,
+    .login-illust img {
+      width: auto;
+      height: clamp(120px, 20vh, 200px);
+      max-width: min(130px, 22vw);
+      object-fit: contain;
+      object-position: left bottom;
+      margin-bottom: calc(20vh - 2vh);
+    }
+
+    /* ── Right: Card ── */
+    .login-card-wrap {
+      width: 360px;
+      flex-shrink: 0;
+    }
+
+    .login-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 40px 32px 36px;
+      box-shadow: 0 8px 40px rgba(0,0,0,0.06),
+                  0 1px 3px  rgba(0,0,0,0.04);
+    }
+
+    .login-card h1 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-style: italic;
+      font-weight: 600;
+      font-size: 28px;
+      color: var(--text-1);
+      margin-bottom: 6px;
+    }
+
+    .login-card .subtitle {
+      font-size: 12.5px;
+      color: var(--text-3);
+      margin-bottom: 32px;
+      font-weight: 400;
+    }
+
+    /* Input groups with icons */
+    .input-row {
+      position: relative;
+      margin-bottom: 16px;
+    }
+
+    .input-row .input-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 13px;
+      color: var(--text-3);
+      pointer-events: none;
+    }
+
+    .input-row input {
+      width: 100%;
+      padding: 13px 14px 13px 42px;
+      background: var(--input-bg);
+      border: 1px solid var(--input-border);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 13.5px;
+      color: var(--text-1);
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+    }
+
+    .input-row input::placeholder {
+      color: var(--text-3);
+      font-weight: 400;
+    }
+
+    .input-row input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(79,91,213,0.12);
+      background: rgba(255,255,255,0.75);
+    }
+
+    select.login-select {
+      width: 100%;
+      padding: 13px 14px 13px 42px;
+      background: var(--input-bg);
+      border: 1px solid var(--input-border);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 13.5px;
+      color: var(--text-1);
+      outline: none;
+      -webkit-appearance: none;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%239ea3b5'%3E%3Cpath d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      cursor: pointer;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    select.login-select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(79,91,213,0.12);
+    }
+
+    .btn-login {
+      width: 100%;
+      padding: 13px 0;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: background 0.15s, transform 0.1s, box-shadow 0.15s;
+    }
+    .btn-login:hover {
+      background: var(--accent-hover);
+      box-shadow: 0 4px 16px rgba(79,91,213,0.30);
+    }
+    .btn-login:active { transform: scale(0.99); }
+    .btn-login:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .form-error {
+      font-size: 12px;
+      color: var(--error);
+      min-height: 18px;
+      margin-bottom: 2px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .form-error:empty { visibility: hidden; }
+    .form-error i { font-size: 11px; }
+
+    .switch-link {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 12.5px;
+      color: var(--text-3);
+    }
+    .switch-link a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .switch-link a:hover { text-decoration: underline; }
+
+    /* Panels */
+    .auth-panel { display: none; }
+    .auth-panel.active { display: block; }
+
+    /* ── Responsive ── */
+    @media (max-width: 768px) {
+      .login-illust { display: none; }
+      .login-page { justify-content: center; }
+      .login-card-wrap { width: 100%; max-width: 400px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="login-page">
+
+    <!-- Left: Illustration -->
+    <div class="login-illust">
+      <img src="img/login-illust.png" alt="登录插画" />
+    </div>
+
+    <!-- Right: Login Card -->
+    <div class="login-card-wrap">
+      <div class="login-card">
+
+        <!-- Login Panel -->
+        <div class="auth-panel active" id="panel-login">
+          <h1>欢迎回来</h1>
+          <p class="subtitle">请输入您的凭据以访问系统</p>
+          <form id="form-login" autocomplete="on">
+            <div class="input-row">
+              <i class="fa-solid fa-user input-icon"></i>
+              <input id="login-username" name="username" type="text" placeholder="用户名" required autocomplete="username" />
+            </div>
+            <div class="input-row">
+              <i class="fa-solid fa-lock input-icon"></i>
+              <input id="login-password" name="password" type="password" placeholder="密码" required autocomplete="current-password" />
+            </div>
+            <div class="form-error" id="login-error"></div>
+            <button class="btn-login" type="submit">Login</button>
+          </form>
+          <div class="switch-link">
+            还没有账号？<a id="go-register">立即注册</a>
+          </div>
+        </div>
+
+        <!-- Register Panel -->
+        <div class="auth-panel" id="panel-register">
+          <h1>创建账号</h1>
+          <p class="subtitle">填写以下信息完成注册</p>
+          <form id="form-register" autocomplete="on">
+            <div class="input-row">
+              <i class="fa-solid fa-user input-icon"></i>
+              <input id="reg-username" name="username" type="text" placeholder="用户名（3-20个字符）" required autocomplete="username" />
+            </div>
+            <div class="input-row">
+              <i class="fa-solid fa-lock input-icon"></i>
+              <input id="reg-password" name="password" type="password" placeholder="密码（至少6个字符）" required autocomplete="new-password" />
+            </div>
+            <div class="input-row">
+              <i class="fa-solid fa-signature input-icon"></i>
+              <input id="reg-name" name="display_name" type="text" placeholder="真实姓名" required />
+            </div>
+            <div class="input-row">
+              <i class="fa-solid fa-building input-icon"></i>
+              <select class="login-select" id="reg-dept" name="department" required>
+                <option value="" disabled selected>请选择部门</option>
+              </select>
+            </div>
+            <div class="form-error" id="reg-error"></div>
+            <button class="btn-login" type="submit">Register</button>
+          </form>
+          <div class="switch-link">
+            已有账号？<a id="go-login">返回登录</a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+  <script src="js/auth.js"></script>
+</body>
+</html>

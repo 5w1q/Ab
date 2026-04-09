@@ -1,0 +1,16 @@
+# Dependencies
+server/node_modules/
+
+# Local runtime data (users / sqlite)
+server/data/
+
+# Environment & secrets
+.env
+.env.local
+*.pem
+
+# OS / editor
+Thumbs.db
+Desktop.ini
+.DS_Store
+*.log

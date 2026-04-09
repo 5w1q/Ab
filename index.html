@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ab · 聚合门户</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="sidebar-overlay" id="sidebar-overlay" aria-hidden="true"></div>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <button type="button" class="sidebar-logo-icon" id="sidebar-collapse" title="折叠/展开侧栏" aria-label="折叠/展开侧栏">
+        <i class="fa-solid fa-compass logo-icon-default"></i>
+        <i class="fa-solid fa-chevron-right logo-icon-expand"></i>
+      </button>
+      <div class="sidebar-logo-text">
+        <span class="sidebar-logo-mark">Ab</span>
+        <span class="sidebar-logo-sub">聚合门户</span>
+      </div>
+    </div>
+    <div class="sidebar-search" id="sidebar-search">
+      <i class="fa-solid fa-magnifying-glass sidebar-search-icon" aria-hidden="true"></i>
+      <input type="search" id="sidebar-search-input" class="sidebar-search-input" placeholder="搜索应用与工具…" autocomplete="off" aria-label="搜索应用与工具" />
+    </div>
+    <nav class="sidebar-nav" id="dept-nav" role="navigation" aria-label="部门导航"></nav>
+    <div class="sidebar-bottom">
+      <div class="sidebar-user" id="sidebar-user" style="display:none">
+        <div class="sidebar-user-avatar" id="sb-user-avatar"></div>
+        <div class="sidebar-user-meta">
+          <span class="sidebar-user-name" id="sb-user-name"></span>
+          <div class="sidebar-user-row2" id="sb-user-row2">
+            <span class="sidebar-user-dept" id="sb-user-dept"></span>
+            <div class="sidebar-user-wallet" id="sb-user-wallet" hidden>
+              <span class="wallet-tag wallet-tag--member" id="sb-tag-member" hidden>会员</span>
+              <span class="wallet-tag wallet-tag--guest" id="sb-tag-guest" hidden>普通</span>
+              <span class="wallet-credits" id="sb-credits"></span>
+            </div>
+          </div>
+        </div>
+        <div class="sidebar-user-status" title="在线"></div>
+      </div>
+      <div class="sidebar-actions">
+        <button type="button" class="sidebar-action-btn theme-switch-btn" id="btn-theme" title="切换主题" aria-label="切换主题">
+          <span class="theme-switch-icon-wrap" aria-hidden="true">
+            <i class="fa-solid fa-sun theme-switch-sun"></i>
+            <i class="fa-solid fa-moon theme-switch-moon"></i>
+          </span>
+          <span class="sidebar-btn-text">切换主题</span>
+        </button>
+        <button type="button" class="sidebar-action-btn sidebar-logout-btn" id="btn-logout" title="退出登录" aria-label="退出登录">
+          <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
+          <span class="sidebar-btn-text">退出登录</span>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <div class="layout-main" id="layout-main">
+    <header class="topbar" role="banner">
+      <div class="topbar-inner">
+        <div class="topbar-left">
+          <button type="button" class="sidebar-toggle" id="sidebar-toggle" aria-label="展开侧栏" aria-expanded="false">
+            <i class="fa-solid fa-bars" aria-hidden="true"></i>
+          </button>
+          <h1 class="page-title" id="page-title">聚合门户</h1>
+        </div>
+        <div class="topbar-right">
+          <a href="/account.html" class="topbar-account-link" aria-label="打开我的账户">
+            <div class="topbar-account" id="topbar-account" title="">
+              <span class="topbar-account-member" id="tb-member">—</span>
+              <span class="topbar-account-sep" aria-hidden="true">·</span>
+              <span class="topbar-account-credits" id="tb-credits">—</span>
+            </div>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="main" role="main">
+      <div id="dept-banner"></div>
+      <div id="search-results-area" style="display:none"></div>
+      <div id="dept-content"></div>
+    </main>
+
+    <footer class="footer">
+      <span class="footer-logo">Ab</span>
+      <span class="footer-sep" aria-hidden="true"></span>
+      <a href="/account.html" class="footer-link">我的账户</a>
+      <span class="footer-sep footer-sep--mid" aria-hidden="true"></span>
+      <span id="tool-count"></span>
+    </footer>
+
+    <button type="button" class="back-top" id="back-top" aria-label="回到顶部">
+      <i class="fa-solid fa-chevron-up" aria-hidden="true"></i>
+    </button>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

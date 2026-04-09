@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>我的账户 · Ab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="account-body">
+  <header class="account-topbar">
+    <a href="/" class="account-back"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> 返回门户</a>
+    <div class="account-topbar-actions">
+      <button type="button" class="account-icon-btn" id="btn-account-theme" title="切换主题" aria-label="切换主题">
+        <i class="fa-solid fa-sun account-theme-sun" aria-hidden="true"></i>
+        <i class="fa-solid fa-moon account-theme-moon" aria-hidden="true"></i>
+      </button>
+      <button type="button" class="account-text-btn" id="btn-account-logout">退出登录</button>
+    </div>
+  </header>
+
+  <main class="account-main">
+    <h1 class="account-title">我的账户</h1>
+    <p class="account-lead" id="account-user-line"></p>
+
+    <section class="account-card" aria-labelledby="account-summary-heading">
+      <h2 class="account-card-title" id="account-summary-heading">账户概览</h2>
+      <div id="account-summary" class="account-summary-grid">
+        <p class="account-muted">加载中…</p>
+      </div>
+    </section>
+
+    <section class="account-card" aria-labelledby="account-ledger-heading">
+      <h2 class="account-card-title" id="account-ledger-heading">积分流水</h2>
+      <div id="account-ledger" class="account-ledger-wrap">
+        <p class="account-muted">加载中…</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/auth.js"></script>
+  <script src="js/account-page.js"></script>
+</body>
+</html>
