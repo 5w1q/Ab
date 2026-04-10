@@ -5,8 +5,8 @@
 const { FREE_TRIAL_LIMIT } = require('./constants');
 
 const APPS = {
-  'demo-img': {
-    name: '示例生图',
+  'market-pulse': {
+    name: '市场调研',
     default_credits_cost: 10,
   },
 };
