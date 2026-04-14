@@ -167,7 +167,7 @@ const departments = [
       {
         name: "数据分析",
         tools: [
-          { name: "数据看板", desc: "公司核心业务数据实时监控", url: "#", icon: "fa-solid fa-gauge-high" },
+          { name: "万能视频下载", desc: "在线视频解析与下载（video.sayhi-ab.asia）", url: "https://video.sayhi-ab.asia/", icon: "fa-solid fa-download" },
           { name: "百度统计", desc: "网站流量与用户行为分析", url: "https://tongji.baidu.com", icon: "fa-solid fa-chart-line" },
           { name: "Google Analytics", desc: "网站数据分析平台", url: "https://analytics.google.com", icon: "fa-brands fa-google" },
           { name: "神策数据", desc: "用户行为分析与用户运营", url: "https://www.sensorsdata.cn", icon: "fa-solid fa-magnifying-glass-chart" },
@@ -242,6 +242,15 @@ const departments = [
             entryUrl: "https://app.sayhi-ab.asia",
             url: "#",
             icon: "fa-solid fa-chart-line",
+          },
+          {
+            name: "万能视频下载",
+            desc: "视频解析与下载子应用（video.sayhi-ab.asia）",
+            kind: "hub_app",
+            appId: "video-downloader",
+            entryUrl: "https://video.sayhi-ab.asia",
+            url: "#",
+            icon: "fa-solid fa-download",
           },
         ]
       },

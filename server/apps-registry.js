@@ -9,6 +9,10 @@ const APPS = {
     name: '市场调研',
     default_credits_cost: 10,
   },
+  'video-downloader': {
+    name: '万能视频下载',
+    default_credits_cost: 10,
+  },
 };
 
 function listApps() {
