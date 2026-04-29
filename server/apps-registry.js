@@ -10,8 +10,12 @@ const APPS = {
     default_credits_cost: 10,
   },
   'video-downloader': {
-    name: '万能视频下载',
-    default_credits_cost: 10,
+    name: '视频下载器',
+    default_credits_cost: 3,
+  },
+  textloading: {
+    name: '抖音博主主页链接获取',
+    default_credits_cost: 3,
   },
 };
 

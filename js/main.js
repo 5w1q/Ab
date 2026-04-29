@@ -7,25 +7,77 @@
    部门配色
    ============================================================ */
 const DEPT_COLORS = {
-  admin:     { main: '#4f5bd5', bg: 'rgba(79,91,213,.10)'   },  /* 蓝紫  行政 */
-  hr:        { main: '#e5466b', bg: 'rgba(229,70,107,.10)'  },  /* 玫红  人事 */
-  supply:    { main: '#0ea5a5', bg: 'rgba(14,165,165,.10)'  },  /* 青    供应链 */
-  ai:        { main: '#6e7bf7', bg: 'rgba(110,123,247,.10)' },  /* 靛紫  AI */
-  operation: { main: '#e5960b', bg: 'rgba(229,150,11,.10)'  },  /* 琥珀  运营 */
-  finance:   { main: '#10b981', bg: 'rgba(16,185,129,.10)'  },  /* 翠绿  财务 */
-  product:   { main: '#3b82f6', bg: 'rgba(59,130,246,.10)'  },  /* 天蓝  产研 */
+  admin:     { main: '#4f5bd5', bg: 'rgba(79,91,213,.10)'   },
+  hr:        { main: '#e5466b', bg: 'rgba(229,70,107,.10)'  },
+  supply:    { main: '#0ea5a5', bg: 'rgba(14,165,165,.10)'  },
+  ai:        { main: '#6e7bf7', bg: 'rgba(110,123,247,.10)' },
+  operation: { main: '#e5960b', bg: 'rgba(229,150,11,.10)'  },
+  finance:   { main: '#10b981', bg: 'rgba(16,185,129,.10)'  },
+  product:   { main: '#3b82f6', bg: 'rgba(59,130,246,.10)'  },
 };
 
-/** 主内容区 KPI / 工具卡片统一用蓝紫系，与侧栏部门色区分 */
+/** 与登录页一致的蓝紫强调 */
 const UI_ACCENT = { main: '#4f5bd5', light: '#6e7bf7', bg: 'rgba(79,91,213,.12)' };
 
-/** KPI 四宫格：同色系微差，避免绿/黄跳色 */
-const KPI_VARIANTS = [
-  { main: '#4f5bd5', bg: 'rgba(79,91,213,.12)' },
-  { main: '#5562dc', bg: 'rgba(85,98,220,.12)' },
-  { main: '#5e6ce6', bg: 'rgba(94,108,230,.12)' },
-  { main: '#6e7bf7', bg: 'rgba(110,123,247,.12)' },
+const RECHARGE_SCHEMES = {
+  membership: {
+    sub: '基于 Ab 主站统一账户，充值后跨项目自动可用',
+    cards: [
+      {
+        title: '免费版',
+        price: '0',
+        unit: '元 / 月',
+        meta: '适合初次体验',
+        cta: '当前计划',
+        featured: false,
+        bullets: ['每天赠送积分'],
+      },
+      {
+        title: '单月购买',
+        price: '79',
+        unit: '元 / 月',
+        priceNote: '¥10.00/100积分',
+        meta: '按月续费，可随时停用',
+        cta: '购买',
+        featured: false,
+        bullets: ['每天赠送积分', '市场调研', '万能视频下载', '数据处理', '获取抖音博主链接', 'GPT-Image-2、Nano-Banana-PRO、Midjourney V7模型'],
+      },
+      {
+        title: '连续包月',
+        price: '69',
+        unit: '元 / 月',
+        priceNote: '¥8.70/100积分',
+        meta: '自动续费，月度更优价格',
+        cta: '购买',
+        featured: true,
+        bullets: ['每天赠送积分', '市场调研', '万能视频下载', '数据处理', '获取抖音博主链接', 'GPT-Image-2、Nano-Banana-PRO、Midjourney V7模型'],
+      },
+      {
+        title: '连续包年',
+        price: '649',
+        unit: '元 / 年',
+        priceNote: '¥8.10/100积分',
+        meta: '一次性购买，长期最低综合成本',
+        cta: '购买',
+        featured: false,
+        bullets: ['每天赠送积分', '市场调研', '万能视频下载', '数据处理', '获取抖音博主链接', 'GPT-Image-2、Nano-Banana-PRO、Midjourney V7模型'],
+      },
+    ],
+  },
+  credits: {
+    sub: '选择积分包或使用自定义充值，跨项目统一消费',
+  },
+};
+
+const CREDIT_RECHARGE_PRESETS = [
+  { points: 500, badge: '通用积分', tone: 'blue' },   // ￥50
+  { points: 1000, badge: '通用积分', tone: 'purple' }, // ￥100
+  { points: 3000, badge: '通用积分', tone: 'gold' },   // ￥300
 ];
+const CREDIT_RECHARGE_MIN_POINTS = 50;
+const CREDIT_RECHARGE_MAX_POINTS = 499950;
+const CREDIT_RECHARGE_STEP = 50;
+const CREDIT_POINT_PRICE = 1 / 10;
 
 function getDeptColor(id) {
   return DEPT_COLORS[id] || { main: '#4f5bd5', bg: 'rgba(79,91,213,.10)' };
@@ -43,6 +95,8 @@ function toolKind(tool) {
    全局状态
    ============================================================ */
 let currentDeptId = departments[0].id;
+let walletSyncTimer = null;
+let walletSyncBound = false;
 function readInitialTheme() {
   const saved = localStorage.getItem('theme');
   if (saved === 'dark') return true;
@@ -68,7 +122,6 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   renderNav();
   renderDept(currentDeptId);
-  updateFooterCount();
   bindEvents();
 });
 
@@ -162,87 +215,14 @@ function renderDept(id) {
   const dept = departments.find(d => d.id === id);
   if (!dept) return;
 
-  const totalTools = dept.categories.reduce((s, cat) => s + cat.tools.length, 0);
-  let hubAppCnt = 0;
-  let externalCnt = 0;
-  let placeholderCnt = 0;
-  dept.categories.forEach(cat => {
-    cat.tools.forEach(t => {
-      const k = toolKind(t);
-      if (k === 'hub_app') hubAppCnt += 1;
-      else if (k === 'external') externalCnt += 1;
-      else placeholderCnt += 1;
-    });
-  });
-
   const titleEl = document.getElementById('page-title');
   if (titleEl) titleEl.textContent = dept.name;
+  document.getElementById('dept-banner').innerHTML = '';
 
-  const k0 = KPI_VARIANTS[0];
-  const k1 = KPI_VARIANTS[1];
-  const k2 = KPI_VARIANTS[2];
-  const k3 = KPI_VARIANTS[3];
-
-  document.getElementById('dept-banner').innerHTML = `
-    <div class="kpi-row">
-      <div class="kpi-card" style="--kpi-color:${k0.main}">
-        <div class="kpi-header">
-          <span class="kpi-label">工具总数</span>
-          <div class="kpi-icon" style="background:${k0.bg};color:${k0.main}">
-            <i class="${dept.icon}" aria-hidden="true"></i>
-          </div>
-        </div>
-        <div class="kpi-num" style="color:${k0.main}">${totalTools}</div>
-        <div class="kpi-sub">共 <b>${dept.categories.length}</b> 个分类</div>
-      </div>
-
-      <div class="kpi-card" style="--kpi-color:${k1.main}">
-        <div class="kpi-header">
-          <span class="kpi-label">分类数量</span>
-          <div class="kpi-icon" style="background:${k1.bg};color:${k1.main}">
-            <i class="fa-solid fa-folder-open" aria-hidden="true"></i>
-          </div>
-        </div>
-        <div class="kpi-num" style="color:${k1.main}">${dept.categories.length}</div>
-        <div class="kpi-sub">平均每类 <b>${Math.round(totalTools / dept.categories.length)}</b> 个工具</div>
-      </div>
-
-      <div class="kpi-card" style="--kpi-color:${k2.main}">
-        <div class="kpi-header">
-          <span class="kpi-label">自有子应用</span>
-          <div class="kpi-icon" style="background:${k2.bg};color:${k2.main}">
-            <i class="fa-solid fa-cubes" aria-hidden="true"></i>
-          </div>
-        </div>
-        <div class="kpi-num" style="color:${k2.main}">${hubAppCnt}</div>
-        <div class="kpi-sub">统一账户 / 计费入口</div>
-      </div>
-
-      <div class="kpi-card" style="--kpi-color:${k3.main}">
-        <div class="kpi-header">
-          <span class="kpi-label">外部直达</span>
-          <div class="kpi-icon" style="background:${k3.bg};color:${k3.main}">
-            <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
-          </div>
-        </div>
-        <div class="kpi-num" style="color:${k3.main}">${externalCnt}</div>
-        <div class="kpi-sub">外链工具</div>
-      </div>
-
-      <div class="kpi-card" style="--kpi-color:${k0.main};opacity:.92">
-        <div class="kpi-header">
-          <span class="kpi-label">待接入</span>
-          <div class="kpi-icon" style="background:${k0.bg};color:${k0.main}">
-            <i class="fa-solid fa-hourglass-half" aria-hidden="true"></i>
-          </div>
-        </div>
-        <div class="kpi-num" style="color:${k0.main}">${placeholderCnt}</div>
-        <div class="kpi-sub">占位链接</div>
-      </div>
-    </div>
-  `;
-
-  document.getElementById('dept-content').innerHTML = dept.categories.map((cat, i) => `
+  document.getElementById('dept-content').innerHTML =
+    dept.categories.length === 0
+      ? `<p class="dept-empty-hint" style="color:var(--text-muted);padding:1.5rem 0.25rem;font-size:0.95rem;">该部门工具入口整理中，敬请期待。</p>`
+      : dept.categories.map((cat, i) => `
     <div class="category-section" style="--dept-color:${UI_ACCENT.main}; animation-delay:${i * 0.05}s">
       <div class="category-header">
         <span class="category-title">${cat.name}</span>
@@ -271,9 +251,6 @@ function renderToolCard(tool) {
     isPlaceholder ? '' : 'target="_blank" rel="noopener noreferrer"';
   const cls = `tool-card${isPlaceholder ? ' internal-link' : ''}${isHubApp ? ' hub-app-link' : ''}`;
   const { main, light } = UI_ACCENT;
-  const badge = isHubApp
-    ? '<span class="tool-badge tool-badge--hub">子应用</span>'
-    : '';
 
   return `
     <a class="${cls}" href="${href}" ${target}
@@ -283,7 +260,7 @@ function renderToolCard(tool) {
         <i class="${tool.icon}" aria-hidden="true"></i>
       </div>
       <div class="tool-info">
-        <div class="tool-name">${escapeHtml(tool.name)}${badge}</div>
+        <div class="tool-name">${escapeHtml(tool.name)}</div>
         <div class="tool-desc">${escapeHtml(tool.desc)}</div>
       </div>
       <i class="fa-solid fa-arrow-right tool-arrow" aria-hidden="true"></i>
@@ -298,18 +275,34 @@ function handleSearch(query) {
   query = query.trim();
   if (!query) { clearSearch(); return; }
 
-  const q       = query.toLowerCase();
+  const q = query.toLowerCase();
   const results = [];
+  const seen = new Set();
 
   departments.forEach(dept => {
+    const deptName = String(dept.name || '').toLowerCase();
     dept.categories.forEach(cat => {
+      const catName = String(cat.name || '').toLowerCase();
       cat.tools.forEach(tool => {
+        const fields = [
+          tool.name,
+          tool.desc,
+          tool.url,
+          tool.entryUrl,
+          tool.appId,
+          tool.kind,
+        ].map(v => String(v || '').toLowerCase());
+        const matchTool = fields.some(v => v.includes(q));
+        const matchScope = deptName.includes(q) || catName.includes(q);
         if (
-          tool.name.toLowerCase().includes(q) ||
-          tool.desc.toLowerCase().includes(q) ||
-          dept.name.includes(q) ||
-          cat.name.includes(q)
-        ) results.push({ tool, dept });
+          matchTool ||
+          matchScope
+        ) {
+          const key = `${dept.id}::${cat.name}::${tool.name}::${tool.url || tool.entryUrl || ''}`;
+          if (seen.has(key)) return;
+          seen.add(key);
+          results.push({ tool, dept, cat });
+        }
       });
     });
   });
@@ -337,7 +330,7 @@ function showSearchResults(results, query) {
 
   area.innerHTML = `
     <div class="search-header" role="status">
-      找到 <em>${results.length}</em> 个与「<em>${escapeHtml(query)}</em>」相关的工具
+      跨全部门找到 <em>${results.length}</em> 个与「<em>${escapeHtml(query)}</em>」相关的工具
     </div>
     <div class="tools-grid">
       ${results.map(r => renderToolCard(r.tool)).join('')}
@@ -350,16 +343,6 @@ function clearSearch() {
   document.getElementById('search-results-area').style.display = 'none';
   document.getElementById('dept-content').style.display        = 'block';
   document.getElementById('dept-banner').style.display         = 'block';
-}
-
-/* ============================================================
-   页脚工具总数
-   ============================================================ */
-function updateFooterCount() {
-  const total = departments.reduce((s, d) =>
-    s + d.categories.reduce((s2, c) => s2 + c.tools.length, 0), 0);
-  const el = document.getElementById('tool-count');
-  if (el) el.textContent = `共 ${total} 个条目`;
 }
 
 /* ============================================================
@@ -388,14 +371,9 @@ async function showUserInfo(user) {
   const initial = (user.display_name || user.username).charAt(0);
   avatar.textContent = initial;
   document.getElementById('sb-user-name').textContent = user.display_name || user.username;
-  document.getElementById('sb-user-dept').textContent = user.department;
   el.style.display = 'flex';
 
   const row2 = document.getElementById('sb-user-row2');
-  const wallet = document.getElementById('sb-user-wallet');
-  const creditsEl = document.getElementById('sb-credits');
-  const tagMember = document.getElementById('sb-tag-member');
-  const tagGuest = document.getElementById('sb-tag-guest');
   const tbCredits = document.getElementById('tb-credits');
   const tbMember = document.getElementById('tb-member');
   const tbAccount = document.getElementById('topbar-account');
@@ -411,54 +389,333 @@ async function showUserInfo(user) {
     if (tbAccount && title) tbAccount.title = title;
   };
 
-  if (!wallet || !creditsEl) return;
+  function applySummary(summary) {
+    if (!summary || !summary.ok) {
+      const hint = (summary && summary.hint) || '账户未加载';
+      if (row2) row2.classList.add('sidebar-user-row2--error');
+      const shortHint = hint.length > 36 ? `${hint.slice(0, 36)}…` : hint;
+      setTopbar('账户', shortHint, {
+        memberClass: 'is-warn',
+        title: hint,
+      });
+      avatar.title = hint;
+      return;
+    }
 
-  const summary =
-    typeof fetchAccountSummary === 'function'
-      ? await fetchAccountSummary()
-      : { ok: false, hint: '脚本未就绪' };
+    if (row2) row2.classList.remove('sidebar-user-row2--error');
+    const appsHint = (summary.apps || [])
+      .map((a) => `${a.name}: 免费剩 ${a.remaining_free_trials}/${a.free_trial_limit}`)
+      .join(' · ');
+    const memberLineTopbar = summary.is_member ? 'VIP会员' : '普通用户';
+    const summaryTitle = [appsHint, memberLineTopbar].filter(Boolean).join(' · ') || '统一账户';
 
-  if (!summary.ok) {
-    const hint = summary.hint || '账户未加载';
-    if (row2) row2.classList.add('sidebar-user-row2--error');
-    wallet.hidden = false;
-    creditsEl.classList.add('wallet-credits--warn');
-    creditsEl.textContent = hint;
-    creditsEl.title = hint;
-    if (tagMember) tagMember.hidden = true;
-    if (tagGuest) tagGuest.hidden = true;
-    const shortHint = hint.length > 36 ? `${hint.slice(0, 36)}…` : hint;
-    setTopbar('账户', shortHint, {
-      memberClass: 'is-warn',
-      title: hint,
+    setTopbar(memberLineTopbar, `积分 ${summary.credits}`, {
+      memberClass: summary.is_member ? 'is-member' : '',
+      title: summaryTitle,
     });
-    avatar.title = hint;
+    avatar.title = `${memberLineTopbar} · 积分 ${summary.credits}${appsHint ? ` · ${appsHint}` : ''}`;
+  }
+
+  async function refreshWalletSummary() {
+    const summary =
+      typeof fetchAccountSummary === 'function'
+        ? await fetchAccountSummary()
+        : { ok: false, hint: '脚本未就绪' };
+    applySummary(summary);
+  }
+
+  await refreshWalletSummary();
+  if (!walletSyncTimer) {
+    walletSyncTimer = setInterval(() => {
+      refreshWalletSummary().catch(() => {});
+    }, 15000);
+  }
+  if (!walletSyncBound) {
+    walletSyncBound = true;
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        refreshWalletSummary().catch(() => {});
+      }
+    });
+    window.addEventListener('focus', () => {
+      refreshWalletSummary().catch(() => {});
+    });
+  }
+}
+
+function bindSidebarDisplayNameEdit() {
+  const panel = document.getElementById('sb-name-edit-panel');
+  const input = document.getElementById('sb-name-input');
+  const save = document.getElementById('sb-name-save');
+  const cancel = document.getElementById('sb-name-cancel');
+  const err = document.getElementById('sb-name-err');
+  const nameEl = document.getElementById('sb-user-name');
+  const avatar = document.getElementById('sb-user-avatar');
+  if (!panel || !input || !save || !cancel || !nameEl) return;
+
+  function closePanel() {
+    panel.hidden = true;
+    if (err) err.textContent = '';
+  }
+
+  function openPanel(e) {
+    if (e) e.stopPropagation();
+    panel.hidden = false;
+    if (err) err.textContent = '';
+    input.value = nameEl.textContent.trim();
+    input.focus();
+    input.select();
+  }
+
+  nameEl.title = '点击修改用户名称';
+  nameEl.tabIndex = 0;
+  nameEl.setAttribute('role', 'button');
+  nameEl.setAttribute('aria-label', '点击修改用户名称');
+  nameEl.addEventListener('click', openPanel);
+  nameEl.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      openPanel(e);
+    }
+  });
+
+  cancel.addEventListener('click', closePanel);
+
+  save.addEventListener('click', async () => {
+    if (err) err.textContent = '';
+    const display_name = input.value.trim();
+    if (!display_name) {
+      if (err) err.textContent = '请填写用户名称';
+      return;
+    }
+    if (display_name.length > 40) {
+      if (err) err.textContent = '用户名称请控制在 40 字以内';
+      return;
+    }
+    save.disabled = true;
+    try {
+      const data = await authFetch('/profile', {
+        method: 'PATCH',
+        body: JSON.stringify({ display_name }),
+      });
+      const u = data.user;
+      const label = (u.display_name || u.username || '').trim();
+      nameEl.textContent = label;
+      if (avatar) avatar.textContent = label.charAt(0) || '?';
+      closePanel();
+    } catch (e) {
+      if (err) err.textContent = e.message || '保存失败';
+    } finally {
+      save.disabled = false;
+    }
+  });
+}
+
+/* ============================================================
+   统一充值弹层
+   ============================================================ */
+function renderRechargeCards(mode) {
+  const grid = document.getElementById('recharge-grid');
+  const sub = document.getElementById('recharge-sub');
+  const bundle = RECHARGE_SCHEMES[mode] || RECHARGE_SCHEMES.membership;
+  if (!grid) return;
+  if (sub) sub.textContent = bundle.sub;
+  grid.classList.remove('recharge-grid--credits');
+  if (mode === 'credits') {
+    grid.classList.add('recharge-grid--credits');
+    renderCreditsRechargePanel(grid);
     return;
   }
+  grid.innerHTML = bundle.cards.map(card => `
+    <article class="recharge-card${card.featured ? ' recharge-card--featured' : ''}">
+      <div class="recharge-card__label">
+        <i class="fa-solid fa-bolt" aria-hidden="true"></i>
+        <span>${escapeHtml(card.title)}</span>
+      </div>
+      <p class="recharge-card__hint">${escapeHtml(card.meta)}</p>
+      <div class="recharge-card__price">
+        <span>￥</span>
+        <strong>${escapeHtml(card.price)}</strong>
+        <span>${escapeHtml(card.unit)}</span>
+      </div>
+      ${card.priceNote ? `<p class="recharge-card__price-note">${escapeHtml(card.priceNote)}</p>` : ''}
+      <button type="button" class="recharge-card__btn">${escapeHtml(card.cta)}</button>
+      <ul class="recharge-card__bullets">
+        ${card.bullets.map(item => `
+          <li><i class="fa-solid fa-check" aria-hidden="true"></i><span>${escapeHtml(item)}</span></li>
+        `).join('')}
+      </ul>
+    </article>
+  `).join('');
+}
 
-  if (row2) row2.classList.remove('sidebar-user-row2--error');
-  wallet.hidden = false;
-  creditsEl.classList.remove('wallet-credits--warn');
-  creditsEl.textContent = `积分 ${summary.credits}`;
-  const appsHint = (summary.apps || [])
-    .map((a) => `${a.name}: 免费剩 ${a.remaining_free_trials}/${a.free_trial_limit}`)
-    .join(' · ');
-  const memberLineTopbar = summary.is_member ? '会员' : '普通用户';
-  creditsEl.title = [appsHint, memberLineTopbar].filter(Boolean).join(' · ') || '统一账户';
+function formatNum(n) {
+  const x = Number(n) || 0;
+  return x.toLocaleString('zh-CN');
+}
 
-  if (summary.is_member) {
-    tagMember.hidden = false;
-    tagGuest.hidden = true;
-  } else {
-    tagMember.hidden = true;
-    tagGuest.hidden = false;
-  }
+function parseCreditsValue() {
+  const text =
+    document.getElementById('tb-credits')?.textContent ||
+    document.getElementById('sb-credits')?.textContent ||
+    '';
+  const m = text.match(/(\d[\d,]*)/);
+  if (!m) return 0;
+  return Number(m[1].replace(/,/g, '')) || 0;
+}
 
-  setTopbar(memberLineTopbar, `积分 ${summary.credits}`, {
-    memberClass: summary.is_member ? 'is-member' : '',
-    title: creditsEl.title,
+function calcRechargePrice(points) {
+  return Math.round(points * CREDIT_POINT_PRICE);
+}
+
+function buildCreditsHeaderHtml() {
+  const name = (document.getElementById('sb-user-name')?.textContent || 'Ab 用户').trim();
+  const avatarText = (document.getElementById('sb-user-avatar')?.textContent || name.charAt(0) || 'A').trim();
+  const memberLabel = (document.getElementById('tb-member')?.textContent || '普通').trim();
+  const credits = parseCreditsValue();
+  return `
+    <div class="recharge-credits__head">
+      <div class="recharge-credits__avatar">${escapeHtml(avatarText)}</div>
+      <div class="recharge-credits__meta">
+        <div class="recharge-credits__user">
+          <strong>${escapeHtml(name)}</strong>
+          <span>${escapeHtml(memberLabel)}</span>
+        </div>
+        <div class="recharge-credits__balance">积分余额：${formatNum(credits)} 点</div>
+      </div>
+    </div>
+  `;
+}
+
+function renderCreditsRechargePanel(grid) {
+  const defaultPoints = CREDIT_RECHARGE_PRESETS[0]?.points || CREDIT_RECHARGE_MIN_POINTS;
+  const defaultPrice = calcRechargePrice(defaultPoints);
+  grid.innerHTML = `
+    <section class="recharge-credits">
+      ${buildCreditsHeaderHtml()}
+      <div class="recharge-credits__preset-row">
+        ${CREDIT_RECHARGE_PRESETS.map((item, idx) => `
+          <article class="recharge-preset-card recharge-preset-card--${item.tone}${idx === 0 ? ' is-selected' : ''}" data-preset-points="${item.points}">
+            <div class="recharge-preset-card__badge">${escapeHtml(item.badge)}</div>
+            <div class="recharge-preset-card__points">${formatNum(item.points)}积分</div>
+            <div class="recharge-preset-card__price">￥${formatNum(calcRechargePrice(item.points))}</div>
+            <div class="recharge-preset-card__tip">统一账户跨项目可用</div>
+          </article>
+        `).join('')}
+      </div>
+      <div class="recharge-custom">
+        <div class="recharge-custom__summary">
+          <div class="recharge-custom__money" id="recharge-custom-money">￥${formatNum(defaultPrice)}</div>
+          <div class="recharge-custom__amount">充值数量：<b id="recharge-custom-points-label">${formatNum(defaultPoints)} 积分</b></div>
+        </div>
+        <div class="recharge-custom__control">
+          <div class="recharge-custom__title">自定义充值</div>
+          <div class="recharge-custom__sub"><span id="recharge-custom-points-title">${formatNum(defaultPoints)}</span> 积分</div>
+          <div class="recharge-custom__inputs">
+            <input type="range" id="recharge-custom-range" min="${CREDIT_RECHARGE_MIN_POINTS}" max="${CREDIT_RECHARGE_MAX_POINTS}" step="${CREDIT_RECHARGE_STEP}" value="${defaultPoints}" />
+            <input type="number" id="recharge-custom-input" min="${CREDIT_RECHARGE_MIN_POINTS}" max="${CREDIT_RECHARGE_MAX_POINTS}" step="${CREDIT_RECHARGE_STEP}" value="${defaultPoints}" />
+          </div>
+          <div class="recharge-custom__range-meta">
+            <span>${formatNum(CREDIT_RECHARGE_MIN_POINTS)} 积分</span>
+            <span>${formatNum(CREDIT_RECHARGE_MAX_POINTS)} 积分</span>
+          </div>
+        </div>
+      </div>
+      <div class="recharge-credits__bottom">
+        <ul class="recharge-credits__notes">
+          <li>积分有效期 2 年，支付后通常不支持退款。</li>
+        </ul>
+        <button type="button" class="recharge-credits__pay-btn">立即充值</button>
+      </div>
+    </section>
+  `;
+  bindCreditsRechargeInteractions(grid);
+}
+
+function bindCreditsRechargeInteractions(root) {
+  const range = root.querySelector('#recharge-custom-range');
+  const input = root.querySelector('#recharge-custom-input');
+  const money = root.querySelector('#recharge-custom-money');
+  const pointsLabel = root.querySelector('#recharge-custom-points-label');
+  const pointsTitle = root.querySelector('#recharge-custom-points-title');
+  const cards = root.querySelectorAll('[data-preset-points]');
+  if (!range || !input || !money || !pointsLabel || !pointsTitle) return;
+
+  const normalizePoints = (v) => {
+    let n = Number(v);
+    if (!Number.isFinite(n)) n = CREDIT_RECHARGE_MIN_POINTS;
+    n = Math.max(CREDIT_RECHARGE_MIN_POINTS, Math.min(CREDIT_RECHARGE_MAX_POINTS, n));
+    n = Math.round(n / CREDIT_RECHARGE_STEP) * CREDIT_RECHARGE_STEP;
+    return n;
+  };
+
+  const renderState = (points) => {
+    const p = normalizePoints(points);
+    const price = calcRechargePrice(p);
+    range.value = String(p);
+    input.value = String(p);
+    money.textContent = `￥${formatNum(price)}`;
+    pointsLabel.textContent = `${formatNum(p)} 积分`;
+    pointsTitle.textContent = formatNum(p);
+    cards.forEach((card) => {
+      const cp = Number(card.getAttribute('data-preset-points'));
+      card.classList.toggle('is-selected', cp === p);
+    });
+  };
+
+  range.addEventListener('input', () => renderState(range.value));
+  input.addEventListener('input', () => renderState(input.value));
+  cards.forEach((card) => {
+    card.addEventListener('click', () => {
+      const p = Number(card.getAttribute('data-preset-points'));
+      renderState(p);
+    });
   });
-  avatar.title = `${memberLineTopbar} · 积分 ${summary.credits}${appsHint ? ` · ${appsHint}` : ''}`;
+}
+
+function bindSidebarRecharge() {
+  const userBox = document.getElementById('sidebar-user');
+  const rechargeTrigger = userBox?.querySelector('.sidebar-user-status');
+  const modal = document.getElementById('recharge-modal');
+  const backdrop = document.getElementById('recharge-backdrop');
+  const closeBtn = document.getElementById('recharge-close');
+  const tabs = document.getElementById('recharge-tabs');
+  if (!userBox || !rechargeTrigger || !modal || !backdrop || !closeBtn || !tabs) return;
+
+  const openModal = () => {
+    modal.classList.add('is-open');
+    modal.setAttribute('aria-hidden', 'false');
+    renderRechargeCards('membership');
+    const firstTab = tabs.querySelector('[data-recharge-tab="membership"]');
+    if (firstTab) {
+      tabs.querySelectorAll('.recharge-tab').forEach(t => t.classList.remove('is-active'));
+      firstTab.classList.add('is-active');
+    }
+  };
+  const closeModal = () => {
+    modal.classList.remove('is-open');
+    modal.setAttribute('aria-hidden', 'true');
+  };
+
+  rechargeTrigger.addEventListener('click', (e) => {
+    e.stopPropagation();
+    openModal();
+  });
+  closeBtn.addEventListener('click', closeModal);
+  backdrop.addEventListener('click', closeModal);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal.classList.contains('is-open')) closeModal();
+  });
+  tabs.addEventListener('click', (e) => {
+    const target = e.target;
+    if (!(target instanceof HTMLElement)) return;
+    const tab = target.closest('[data-recharge-tab]');
+    if (!tab) return;
+    const mode = tab.getAttribute('data-recharge-tab');
+    tabs.querySelectorAll('.recharge-tab').forEach(t => t.classList.remove('is-active'));
+    tab.classList.add('is-active');
+    renderRechargeCards(mode === 'credits' ? 'credits' : 'membership');
+  });
 }
 
 /* ============================================================
@@ -483,7 +740,15 @@ function bindEvents() {
   document.getElementById('sidebar-collapse').addEventListener('click', toggleCollapse);
 
   /* 退出登录 */
-  document.getElementById('btn-logout').addEventListener('click', doLogout);
+  const logoutBtn = document.getElementById('btn-logout');
+  if (logoutBtn) {
+    logoutBtn.addEventListener('click', () => {
+      return doLogout();
+    });
+  }
+
+  bindSidebarDisplayNameEdit();
+  bindSidebarRecharge();
 
   /* 移动端侧边栏 */
   document.getElementById('sidebar-toggle').addEventListener('click', openSidebar);

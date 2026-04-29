@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
-  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/style.css?v=202604291600" />
 </head>
 <body class="account-body">
   <header class="account-topbar">
@@ -35,6 +35,12 @@
 
     <section class="account-card" aria-labelledby="account-ledger-heading">
       <h2 class="account-card-title" id="account-ledger-heading">积分流水</h2>
+      <div class="account-ledger-toolbar">
+        <label>开始日期 <input type="date" id="ledger-from-date" /></label>
+        <label>结束日期 <input type="date" id="ledger-to-date" /></label>
+        <button type="button" class="account-text-btn" id="ledger-filter-btn">查询</button>
+        <button type="button" class="account-text-btn" id="ledger-export-btn">导出XLSX</button>
+      </div>
       <div id="account-ledger" class="account-ledger-wrap">
         <p class="account-muted">加载中…</p>
       </div>
@@ -42,6 +48,6 @@
   </main>
 
   <script src="js/auth.js"></script>
-  <script src="js/account-page.js"></script>
+  <script src="js/account-page.js?v=202604291600"></script>
 </body>
 </html>

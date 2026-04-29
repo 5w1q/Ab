@@ -5,13 +5,27 @@
   "description": "Ab 工具导航后端服务",
   "main": "app.js",
   "scripts": {
-    "start": "node app.js"
+    "start": "node app.js",
+    "migrate:pg": "node scripts/migrate-sqljs-to-postgres.js",
+    "backup:pg": "node scripts/backup-postgres.js",
+    "verify:migration": "node scripts/verify-migration.js",
+    "rollback:pg": "node scripts/rollback-postgres.js",
+    "smoke:prod": "node scripts/smoke-prod.js",
+    "smoke:prod:strict-mail": "node scripts/smoke-prod.js --strict-mail"
   },
   "dependencies": {
-    "express": "^4.21.0",
-    "sql.js": "^1.11.0",
     "bcryptjs": "^2.4.3",
+    "compression": "^1.8.1",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.2",
+    "express": "^4.21.0",
+    "helmet": "^8.1.0",
     "jsonwebtoken": "^9.0.2",
-    "cookie-parser": "^1.4.7"
+    "nodemailer": "^8.0.6",
+    "pg": "^8.20.0",
+    "redis": "^5.12.1",
+    "sql.js": "^1.11.0",
+    "xlsx": "^0.18.5"
   }
 }

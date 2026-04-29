@@ -1,0 +1,22 @@
+{
+  "createdAt": "2026-04-28T08:32:06.744Z",
+  "source": "postgres",
+  "tables": {
+    "users": [],
+    "user_wallets": [],
+    "user_app_free_use": [],
+    "credit_ledger": [],
+    "consume_idempotency": [],
+    "email_login_codes": [],
+    "otp_send_log": []
+  },
+  "counts": {
+    "users": 0,
+    "user_wallets": 0,
+    "user_app_free_use": 0,
+    "credit_ledger": 0,
+    "consume_idempotency": 0,
+    "email_login_codes": 0,
+    "otp_send_log": 0
+  }
+}

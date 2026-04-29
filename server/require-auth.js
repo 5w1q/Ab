@@ -20,6 +20,7 @@ function requireAuth(req, res, next) {
     const payload = jwt.verify(token, JWT_SECRET);
     req.userId = payload.id;
     req.username = payload.username;
+    req.email = payload.email != null ? payload.email : null;
     next();
   } catch {
     return res.status(401).json({ error: '登录已失效，请重新登录' });

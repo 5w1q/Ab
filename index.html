@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
-  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/style.css?v=202604291600" />
 </head>
 <body>
   <div class="sidebar-overlay" id="sidebar-overlay" aria-hidden="true"></div>
@@ -26,24 +26,27 @@
     </div>
     <div class="sidebar-search" id="sidebar-search">
       <i class="fa-solid fa-magnifying-glass sidebar-search-icon" aria-hidden="true"></i>
-      <input type="search" id="sidebar-search-input" class="sidebar-search-input" placeholder="搜索应用与工具…" autocomplete="off" aria-label="搜索应用与工具" />
+      <input type="search" id="sidebar-search-input" class="sidebar-search-input" placeholder="搜索全部门应用与工具…" autocomplete="off" aria-label="搜索全部门应用与工具" />
     </div>
     <nav class="sidebar-nav" id="dept-nav" role="navigation" aria-label="部门导航"></nav>
     <div class="sidebar-bottom">
       <div class="sidebar-user" id="sidebar-user" style="display:none">
         <div class="sidebar-user-avatar" id="sb-user-avatar"></div>
         <div class="sidebar-user-meta">
-          <span class="sidebar-user-name" id="sb-user-name"></span>
-          <div class="sidebar-user-row2" id="sb-user-row2">
-            <span class="sidebar-user-dept" id="sb-user-dept"></span>
-            <div class="sidebar-user-wallet" id="sb-user-wallet" hidden>
-              <span class="wallet-tag wallet-tag--member" id="sb-tag-member" hidden>会员</span>
-              <span class="wallet-tag wallet-tag--guest" id="sb-tag-guest" hidden>普通</span>
-              <span class="wallet-credits" id="sb-credits"></span>
-            </div>
+          <div class="sidebar-user-name-row">
+            <span class="sidebar-user-name" id="sb-user-name"></span>
           </div>
+          <div class="sidebar-user-name-edit" id="sb-name-edit-panel" hidden>
+            <input type="text" id="sb-name-input" class="sidebar-user-name-input" maxlength="40" placeholder="用户名称" autocomplete="nickname" aria-label="用户名称" />
+            <div class="sidebar-user-name-edit-actions">
+              <button type="button" class="sidebar-user-name-save" id="sb-name-save">保存</button>
+              <button type="button" class="sidebar-user-name-cancel" id="sb-name-cancel">取消</button>
+            </div>
+            <span class="sidebar-user-name-edit-err" id="sb-name-err" aria-live="polite"></span>
+          </div>
+          <div class="sidebar-user-row2" id="sb-user-row2"></div>
         </div>
-        <div class="sidebar-user-status" title="在线"></div>
+        <div class="sidebar-user-status" title="充值">充值</div>
       </div>
       <div class="sidebar-actions">
         <button type="button" class="sidebar-action-btn theme-switch-btn" id="btn-theme" title="切换主题" aria-label="切换主题">
@@ -92,8 +95,6 @@
       <span class="footer-logo">Ab</span>
       <span class="footer-sep" aria-hidden="true"></span>
       <a href="/account.html" class="footer-link">我的账户</a>
-      <span class="footer-sep footer-sep--mid" aria-hidden="true"></span>
-      <span id="tool-count"></span>
     </footer>
 
     <button type="button" class="back-top" id="back-top" aria-label="回到顶部">
@@ -101,8 +102,30 @@
     </button>
   </div>
 
-  <script src="js/data.js"></script>
-  <script src="js/auth.js"></script>
-  <script src="js/main.js"></script>
+  <div class="recharge-modal" id="recharge-modal" aria-hidden="true">
+    <div class="recharge-modal__backdrop" id="recharge-backdrop"></div>
+    <section class="recharge-modal__panel" role="dialog" aria-modal="true" aria-labelledby="recharge-title">
+      <button type="button" class="recharge-modal__close" id="recharge-close" aria-label="关闭充值面板">
+        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+      </button>
+      <header class="recharge-head">
+        <h2 id="recharge-title">充值中心</h2>
+        <p class="recharge-sub" id="recharge-sub">统一账户充值，所有子项目自动扣费</p>
+      </header>
+      <div class="recharge-tabs" id="recharge-tabs">
+        <button type="button" class="recharge-tab is-active" data-recharge-tab="membership">会员套餐</button>
+        <button type="button" class="recharge-tab" data-recharge-tab="credits">积分购买</button>
+      </div>
+      <div class="recharge-grid" id="recharge-grid"></div>
+      <div class="recharge-note">
+        <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+        <span>计费参考 `docs/pricing-catalog.md`，最终以主站扣费规则为准。</span>
+      </div>
+    </section>
+  </div>
+
+  <script src="js/data.js?v=202604291745"></script>
+  <script src="js/auth.js?v=202604291600"></script>
+  <script src="js/main.js?v=202604291600"></script>
 </body>
 </html>
